@@ -17,13 +17,13 @@ python check_project.py
 
 ## 五步实训
 
-| 步骤 | 运行命令 | 打开哪里 | 先回答一个问题 |
-|---|---|---|---|
-| 1 看数据 | python dataset.py | outputs/samples.png | 图上编号 3 对应什么动物？ |
-| 2 搭网络 | python model.py | 控制台每层的形状 | 2048 是怎么算出来的？ |
-| 3 训练 | python train.py | outputs/history.csv 和 loss_accuracy.png | 损失降低时，准确率为什么可能没变？ |
-| 4 评估 | python test.py | outputs/test_report.txt 和 confusion_matrix.png | 哪两类最容易混淆？ |
-| 5 预测 | python predict.py | 按提示输入图片路径，查看前三名 | 换一张不属于十类的图会怎样？ |
+| 步骤    | 运行命令               | 打开哪里                                           | 先回答一个问题           |
+| ----- | ------------------ | ---------------------------------------------- | ----------------- |
+| 1 看数据 | python dataset.py  | outputs/samples.png                            | 图上编号 3 对应什么动物？    |
+| 2 搭网络 | python model.py    | 控制台每层的形状                                       | 2048 是怎么算出来的？     |
+| 3 训练  | python train.py    | outputs/history.csv 和 loss_accuracy.png        | 损失降低时，准确率为什么可能没变？ |
+| 4 评估  | python evaluate.py | outputs/test_report.txt 和 confusion_matrix.png | 哪两类最容易混淆？         |
+| 5 预测  | python predict.py  | 按提示输入图片路径，查看前三名                                | 换一张不属于十类的图会怎样？    |
 
 第一次运行数据脚本会下载 [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html)。机房断网时，可提前在联网电脑上运行这一步，再把完整 data 目录复制到项目根目录。检查 data/cifar-10-batches-py/data_batch_1 是否存在。训练、验证、测试分别为 45000、5000、10000 张。
 
@@ -35,13 +35,13 @@ python check_project.py
 
 从 dataset.py 的 transform 开始，再读 model.py 的 forward。N 表示一批有几张图片。
 
-| 位置 | 每张图的形状 | 为什么变了 |
-|---|---|---|
-| 输入 | 3 × 32 × 32 | 三个颜色通道 |
-| 第一组卷积和池化后 | 32 × 16 × 16 | 32 个卷积核各产生一张特征图，池化让宽高减半 |
-| 第二组之后 | 64 × 8 × 8 | 用更多通道组合局部特征 |
-| 第三组之后 | 128 × 4 × 4 | 再次缩小宽高 |
-| 展平和分类 | 2048 → 256 → 10 | 展平成一行，再给十类分别打分 |
+| 位置        | 每张图的形状          | 为什么变了                   |
+| --------- | --------------- | ----------------------- |
+| 输入        | 3 × 32 × 32     | 三个颜色通道                  |
+| 第一组卷积和池化后 | 32 × 16 × 16    | 32 个卷积核各产生一张特征图，池化让宽高减半 |
+| 第二组之后     | 64 × 8 × 8      | 用更多通道组合局部特征             |
+| 第三组之后     | 128 × 4 × 4     | 再次缩小宽高                  |
+| 展平和分类     | 2048 → 256 → 10 | 展平成一行，再给十类分别打分          |
 
 接着打开 train.py，从 train() 内的批次循环往下读。先找出清梯度、前向计算、计算损失、反向传播和更新权重这五行。设置断点，观察 labels.shape、outputs.shape 和 predicted.shape。验证时进入 evaluate()，找出消失的三步，并解释原因。
 
@@ -59,6 +59,7 @@ python check_project.py
 3. 如果去掉最后一次池化，第一层全连接的输入应改多少？先纸算，再在项目副本里运行模型核对。
 
 <details>
+
 <summary>展开核对</summary>
 
 1. 第 1、4 张正确，准确率 2/4 = 50%。第 3 张是真猫、预测为狗，对应矩阵第 3 号行、第 5 号列，编号从 0 开始。
@@ -66,5 +67,3 @@ python check_project.py
 3. 空间尺寸保留在 8×8，输入为 128×8×8 = 8192。结构改动后旧分类头的权重尺寸不再匹配。
 
 </details>
-
-进阶任务见 [优化与测试](优化与测试.md)。
