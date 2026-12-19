@@ -9,7 +9,12 @@ from config import MODEL_PATH, ROOT, get_device
 from dataset import CLASSES, transform
 from model import CNN
 
-IMAGE_PATH = ROOT / "images/test2.png"  # 也可改成自己的文件路径
+# 无参数时优先使用本地测试图，全新克隆的项目使用随附的猫图。
+IMAGE_PATH = ROOT / "images/test.jpg"
+if not IMAGE_PATH.is_file():
+    IMAGE_PATH = ROOT / "images/test2.png"
+if not IMAGE_PATH.is_file():
+    IMAGE_PATH = ROOT / "images/cat.jpg"
 
 
 def load_model(path=MODEL_PATH):
