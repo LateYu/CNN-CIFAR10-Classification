@@ -1,12 +1,15 @@
 """第三课：用训练集更新权重，用验证集决定保留哪一轮。"""
+import argparse
 import csv
+import math
 
 import matplotlib.pyplot as plt
 from matplotlib.ticker import PercentFormatter
 import torch
 from torch import nn, optim
 
-from config import BATCH_SIZE, EPOCHS, LEARNING_RATE, MODEL_PATH, OUTPUTS, SEED, get_device
+from config import AUGMENT, BATCH_SIZE, EPOCHS, LEARNING_RATE, SEED, get_device
+from experiments import fingerprint, new_run, positive, run_cli, write_json
 from dataset import get_train_val_loaders
 from model import CNN
 
@@ -49,14 +52,19 @@ def evaluate(model, loader, criterion):
 
 
 # ==================== 从这里开始读：模型训练 ====================
-def train():
+def train(*, name=None, epochs=EPOCHS, batch_size=BATCH_SIZE, lr=LEARNING_RATE, augment=AUGMENT):
     # 固定随机种子
     torch.manual_seed(SEED)
-    OUTPUTS.mkdir(exist_ok=True)
+    if epochs < 1 or batch_size < 1 or not math.isfinite(lr) or lr <= 0:
+        raise ValueError("轮数、批量大小和学习率必须是有限正数。")
     print("当前设备", device)
 
     # 加载训练集和验证集，不额外创建测试集
-    train_loader, val_loader = get_train_val_loaders(batch_size=BATCH_SIZE)
+    train_loader, val_loader = get_train_val_loaders(batch_size=batch_size, augment=augment)
+
+    out = new_run(name)
+    weights = out / "best_model.pth"
+    print("实验目录", out)
 
     # 创建CNN模型
     model = CNN().to(device)
@@ -65,7 +73,7 @@ def train():
     criterion = nn.CrossEntropyLoss()
 
     # Adam 会根据历史梯度调整各参数的更新幅度。只有 step() 才真正修改参数。
-    optimizer = optim.Adam(model.parameters(), lr=LEARNING_RATE)
+    optimizer = optim.Adam(model.parameters(), lr=lr)
 
     # 记录训练过程
     train_losses = []
@@ -77,7 +85,7 @@ def train():
     best_acc = -1.0
     best_epoch = 0
 
-    for epoch in range(EPOCHS):
+    for epoch in range(epochs):
         # 上一轮验证调用了 eval()。每轮都要重新开启训练模式，让 Dropout 参与训练。
         model.train()
 
@@ -128,7 +136,7 @@ def train():
 
         # 输出训练结果
         print(
-            f"Epoch [{epoch + 1}/{EPOCHS}] | "
+            f"Epoch [{epoch + 1}/{epochs}] | "
             f"Train Loss: {train_loss:.4f} | "
             f"Train Acc: {train_acc:.2%} | "
             f"Val Loss: {val_loss:.4f} | "
@@ -139,18 +147,18 @@ def train():
         if val_acc > best_acc:
             best_acc = val_acc
             best_epoch = epoch + 1
-            torch.save(model.state_dict(), MODEL_PATH)
+            torch.save(model.state_dict(), weights)
 
     print("\n训练完成！")
     print(f"最优训练轮次: {best_epoch}")
     print(f"最优验证准确率: {best_acc:.2%}")
-    print(f"模型保存路径: {MODEL_PATH}")
+    print(f"模型保存路径: {weights}")
 
     # CSV 保存原始比例，例如 0.8 代表 80%，便于课后对照两组实验。
-    with (OUTPUTS / "history.csv").open("w", encoding="utf-8", newline="") as file:
+    with (out / "history.csv").open("w", encoding="utf-8", newline="") as file:
         writer = csv.writer(file)
         writer.writerow(["epoch", "train_loss", "val_loss", "train_acc", "val_acc"])
-        writer.writerows(zip(range(1, EPOCHS + 1), train_losses, val_losses,
+        writer.writerows(zip(range(1, epochs + 1), train_losses, val_losses,
                              train_accuracies, val_accuracies))
 
     # 绘制训练曲线
@@ -158,12 +166,16 @@ def train():
         train_losses,
         val_losses,
         train_accuracies,
-        val_accuracies
+        val_accuracies, out
     )
+    write_json(out / "run.json", epochs=epochs, batch_size=batch_size, lr=lr,
+               augment=augment, seed=SEED, device=str(device), torch_version=torch.__version__,
+               best_epoch=best_epoch, best_val_acc=best_acc, sha256=fingerprint(weights))
+    return weights
 
 
 # ==================== 结果可视化 ====================
-def plot_results(train_losses, val_losses, train_accuracies, val_accuracies):
+def plot_results(train_losses, val_losses, train_accuracies, val_accuracies, out):
     epochs = range(1, len(train_losses) + 1)
 
     # 绘制Loss曲线
@@ -193,10 +205,21 @@ def plot_results(train_losses, val_losses, train_accuracies, val_accuracies):
 
     # 先调整布局再保存，图例和坐标文字不容易被裁掉。
     plt.tight_layout()
-    plt.savefig(OUTPUTS / "loss_accuracy.png", dpi=150)
+    plt.savefig(out / "loss_accuracy.png", dpi=150)
     plt.close()
-    print("曲线与每轮指标保存在", OUTPUTS)
+    print("曲线与每轮指标保存在", out)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="从头训练 CNN，每次创建独立实验目录。")
+    parser.add_argument("--name", help="实验名，默认按时间命名")
+    parser.add_argument("--epochs", type=positive, default=EPOCHS, help="训练轮数")
+    parser.add_argument("--batch-size", type=positive, default=BATCH_SIZE, help="每批图片数")
+    parser.add_argument("--lr", type=float, default=LEARNING_RATE, help="Adam 学习率")
+    parser.add_argument("--augment", action=argparse.BooleanOptionalAction,
+                        default=AUGMENT, help="随机裁剪与水平翻转")
+    train(**vars(parser.parse_args()))
 
 
 if __name__ == "__main__":
-    train()
+    run_cli(main)

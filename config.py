@@ -7,7 +7,8 @@ import torch
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
 OUTPUTS = ROOT / "outputs"
-MODEL_PATH = OUTPUTS / "best_model.pth"
+MODEL_PATH = OUTPUTS / "best_model.pth"  # v1.0.0
+PRETRAINED = ROOT / "weights" / "best_model.pth"
 
 # 固定种子便于复用同一组验证样本。不同硬件上的浮点运算仍可能带来细微差异。
 SEED = 42
@@ -26,5 +27,19 @@ def get_device():
     return torch.device("cpu")
 
 
+def select_weights(path=None):
+    if path is not None:
+        return Path(path).expanduser().resolve()
+    # 只有完成全部轮次、写完曲线的训练才会生成 run.json。
+    runs = sorted(OUTPUTS.glob("*/run.json"), key=lambda p: p.stat().st_mtime_ns, reverse=True)
+    for metadata in runs:
+        weights = metadata.parent / "best_model.pth"
+        if weights.is_file():
+            return weights
+    if PRETRAINED.is_file() or not MODEL_PATH.is_file():
+        return PRETRAINED
+    return MODEL_PATH  # 兼容 v1.0.0
+
+
 if __name__ == "__main__":
-    print("设备", get_device(), "数据目录", DATA, "模型路径", MODEL_PATH)
+    print("设备", get_device(), "\n数据目录", DATA, "\n模型路径", select_weights())

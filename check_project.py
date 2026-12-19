@@ -11,6 +11,8 @@ import torch
 from PIL import Image
 from torch.utils.data import DataLoader, Subset
 
+import config
+import experiments
 import dataset
 import evaluate
 import predict
@@ -59,25 +61,26 @@ def check():
         out = Path(folder)
         with patch.object(dataset, "OUTPUTS", out):
             dataset.preview(*next(iter(test_loader)))
-        weights = out / "best_model.pth"
-        with patch.multiple(train, OUTPUTS=out, MODEL_PATH=weights, EPOCHS=2,
-                            get_train_val_loaders=lambda batch_size: (small, valid)):
-            train.train()
-        with (out / "history.csv").open(encoding="utf8") as file:
+        with patch.object(experiments, "OUTPUTS", out), patch.object(
+                train, "get_train_val_loaders", return_value=(small, valid)):
+            weights = train.train(name="demo", epochs=2, batch_size=4)
+        with patch.object(config, "OUTPUTS", out):
+            assert config.select_weights() == weights
+        with (weights.parent / "history.csv").open(encoding="utf8") as file:
             rows = list(csv.DictReader(file))
         assert len(rows) == 2
         model = predict.load_model(weights)
         assert not model.training
         _, accuracy = train.evaluate(model, valid, torch.nn.CrossEntropyLoss())
         assert accuracy == max(float(row["val_acc"]) for row in rows)
-        with patch.multiple(evaluate, OUTPUTS=out, load_model=lambda: model,
+        with patch.multiple(evaluate, OUTPUTS=out,
                             get_test_loader=lambda batch_size: exam):
-            evaluate.evaluate()
-        report = (out / "test_report.txt").read_text(encoding="utf8")
+            results = evaluate.evaluate(weights)
+        report = (results / "test_report.txt").read_text(encoding="utf8")
         assert report.splitlines()[0] == "Test Samples: 10"
         assert all(name in report for name in dataset.CLASSES)
-        for name in ("samples.png", "loss_accuracy.png", "confusion_matrix.png"):
-            with Image.open(out / name) as chart:
+        for path in (out / "samples.png", weights.parent / "loss_accuracy.png", results / "confusion_matrix.png"):
+            with Image.open(path) as chart:
                 chart.verify()
         for mode in ("RGB", "L", "RGBA"):
             path = out / "example.png"

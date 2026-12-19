@@ -5,3 +5,8 @@ __pycache__/
 data/
 outputs/
 *.pth
+weights/
+images/test.jpg
+images/test2.png
+.pytest_cache/
+.vscode/

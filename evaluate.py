@@ -1,21 +1,33 @@
 """第四课：使用独立测试集评估最佳权重，查看每类的错误分布。"""
+import argparse
+from datetime import datetime
+
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
 import torch
 from torch import nn
 from sklearn.metrics import classification_report, confusion_matrix, ConfusionMatrixDisplay
 
-from config import BATCH_SIZE, OUTPUTS
+from config import BATCH_SIZE, OUTPUTS, select_weights
+from experiments import fingerprint, positive, run_cli, write_json
 from dataset import CLASSES, get_test_loader
 from predict import load_model
 
 
-def evaluate():
+def evaluate(weights=None, batch_size=BATCH_SIZE):
     # 先查权重，再加载数据。模型缺失时可以立即提示，避免白等下载。
-    model = load_model()
+    weights = select_weights(weights)
+    model = load_model(weights)
+    digest = fingerprint(weights)
+    print("使用权重", weights)
     device = next(model.parameters()).device
-    test_loader = get_test_loader(BATCH_SIZE)
-    OUTPUTS.mkdir(exist_ok=True)
+    test_loader = get_test_loader(batch_size)
+    # 外部权重不一定有可写的父目录。每次评估保留独立记录。
+    parent = weights.parent
+    if parent.parent != OUTPUTS or not (parent / "run.json").is_file():
+        parent = OUTPUTS / "evaluations"
+    out = parent / datetime.now().strftime("eval_%Y%m%d_%H%M%S_%f")
+    out.mkdir(parents=True)
 
     # 定义损失函数
     criterion = nn.CrossEntropyLoss()
@@ -74,7 +86,7 @@ def evaluate():
 
     # 保存测试结果和分类报告
     with open(
-        OUTPUTS / "test_report.txt", "w", encoding="utf-8"
+        out / "test_report.txt", "w", encoding="utf-8"
     ) as f:
         f.write(f"Test Samples: {total}\n")
         f.write(f"Correct: {correct}\n")
@@ -86,12 +98,15 @@ def evaluate():
     # 绘制混淆矩阵
     plot_confusion_matrix(
         all_labels,
-        all_predictions
+        all_predictions, out
     )
+    write_json(out / "metrics.json", weights=str(weights), sha256=digest, samples=total,
+               correct=correct, test_loss=test_loss, test_acc=test_acc)
+    return out
 
 
 # ==================== 混淆矩阵可视化 ====================
-def plot_confusion_matrix(labels, predictions):
+def plot_confusion_matrix(labels, predictions, out):
     # 行为真实类别，列为预测类别。例如 cm[3,5] 统计真猫被判成狗的次数。
     cm = confusion_matrix(
         labels,
@@ -130,10 +145,17 @@ def plot_confusion_matrix(labels, predictions):
         for label in ax.get_xticklabels() + ax.get_yticklabels():
             label.set_fontfamily(font)
     fig.tight_layout()
-    fig.savefig(OUTPUTS / "confusion_matrix.png", dpi=150)
+    fig.savefig(out / "confusion_matrix.png", dpi=150)
     plt.close(fig)
-    print("混淆矩阵和报告已保存至", OUTPUTS)
+    print("混淆矩阵和报告已保存至", out)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="评估指定权重或最近完成的实验")
+    parser.add_argument("--weights", help="权重文件路径")
+    parser.add_argument("--batch-size", type=positive, default=BATCH_SIZE, help="每批图片数")
+    evaluate(**vars(parser.parse_args()))
 
 
 if __name__ == "__main__":
-    evaluate()
+    run_cli(main)

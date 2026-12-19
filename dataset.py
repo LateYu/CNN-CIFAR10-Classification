@@ -1,5 +1,8 @@
 """第一课：一张图片怎样变成网络的输入？运行本文件检查样本和形状。"""
 from copy import copy
+from http.client import HTTPException
+
+from experiments import run_cli
 
 import torch
 from torch.utils.data import DataLoader, random_split
@@ -31,9 +34,19 @@ def training_transform():
     ])
 
 
+def load_cifar(train):
+    try:
+        return datasets.CIFAR10(root=str(DATA), train=train, download=True, transform=transform)
+    except (OSError, RuntimeError, HTTPException) as exc:
+        raise RuntimeError(
+            f"CIFAR-10 下载或读取失败：{exc}。请检查网络和磁盘空间，"
+            f"或将完整的 cifar-10-batches-py 目录复制到 {DATA}，详见 docs/09-常见问题.md。"
+        ) from exc
+
+
 def get_train_val_loaders(batch_size=BATCH_SIZE, augment=AUGMENT):
     # train=True 选官方训练部分。首次下载后，后续调用会复用已校验的数据。
-    source = datasets.CIFAR10(root=str(DATA), train=True, download=True, transform=transform)
+    source = load_cifar(True)
     # 单独的随机数生成器只负责划分，不受其他随机操作影响。
     train, val = random_split(source, [45000, 5000],
                               generator=torch.Generator().manual_seed(SEED))
@@ -50,7 +63,7 @@ def get_train_val_loaders(batch_size=BATCH_SIZE, augment=AUGMENT):
 
 def get_test_loader(batch_size=BATCH_SIZE):
     # 独立加载测试集。确定模型和超参数以后再用它，避免根据测试成绩反复调参。
-    test = datasets.CIFAR10(root=str(DATA), train=False, download=True, transform=transform)
+    test = load_cifar(False)
     return DataLoader(test, batch_size=batch_size, shuffle=False)
 
 
@@ -84,9 +97,13 @@ def preview(images, labels):
     print("样本预览", OUTPUTS / "samples.png")
 
 
-if __name__ == "__main__":
+def main():
     train, val, test = get_dataloaders()
     print("训练、验证、测试样本数", *(len(x.dataset) for x in (train, val, test)))
     images, labels = next(iter(train))
     print("一批图片与标签", images.shape, labels.shape)
     preview(images, labels)
+
+
+if __name__ == "__main__":
+    run_cli(main)
