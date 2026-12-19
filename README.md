@@ -2,6 +2,11 @@
 
 # CIFAR-10 图像分类实训
 
+[![自动测试](https://github.com/LateYu/CNN-CIFAR10-Classification/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/LateYu/CNN-CIFAR10-Classification/actions/workflows/test.yml)
+[![版本](https://img.shields.io/github/v/release/LateYu/CNN-CIFAR10-Classification)](https://github.com/LateYu/CNN-CIFAR10-Classification/releases)
+![Python 3.11 和 3.12](https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB)
+![PyTorch 2.7.1](https://img.shields.io/badge/PyTorch-2.7.1-EE4C2C)
+
 用 PyTorch 搭建一个三层卷积网络，观察一张 32 × 32 的图片怎样变成十个类别分数。你可以先用模拟图片离线自检，再训练自己的模型，最后从混淆矩阵找出它最容易认错的类别。
 
 **[下载预训练权重](#使用预训练权重) · [快速开始](#快速开始) · [九课学习路线](#九课学习路线) · [实验结果](#实验结果) · [预测示例](#预测示例) · [常见问题](docs/09-常见问题.md)**
@@ -10,7 +15,7 @@
 | :---: | :---: | :---: | :---: |
 | **76.27%** | **77.18%** | **11 / 15** | **620,362** |
 
-**[下载 best_model.pth（2.37 MiB）](https://github.com/LateYu/CNN-CIFAR10-Classification/releases/download/v1.0.0/best_model.pth)** · [v1.0.0 发布说明](https://github.com/LateYu/CNN-CIFAR10-Classification/releases/tag/v1.0.0) · [逐轮记录](assets/history.csv) · [测试报告](assets/test_report.txt)
+**[下载 best_model.pth（2.37 MiB）](https://github.com/LateYu/CNN-CIFAR10-Classification/releases/download/v1.1.0/best_model.pth)** · [v1.1.0 发布说明](https://github.com/LateYu/CNN-CIFAR10-Classification/releases/tag/v1.1.0) · [逐轮记录](assets/history.csv) · [测试报告](assets/test_report.txt)
 
 ## 快速开始
 
@@ -24,18 +29,18 @@ python -m pip install -r requirements.txt
 
 ### 使用预训练权重
 
-安装依赖后，就可以用第 11 轮的最佳权重预测自己的图片。单张预测无需下载 CIFAR-10 或重新训练。
+v1.1.0 沿用 v1.0.0 第 11 轮的最佳权重。单张预测无需下载 CIFAR-10 或重新训练。
 
-1. [下载 best_model.pth](https://github.com/LateYu/CNN-CIFAR10-Classification/releases/download/v1.0.0/best_model.pth)。权重单独发布在 GitHub Releases，克隆仓库或下载源码 ZIP 时不会自动包含它。
-2. 在与 `predict.py` 同级的位置新建 `outputs/` 目录，将文件保存为 `outputs/best_model.pth`。如果已有同名文件，请先备份。
-3. 在项目根目录运行以下命令。第一条使用随附的猫图，第二条请替换成自己的图片路径。
+1. [下载 best_model.pth](https://github.com/LateYu/CNN-CIFAR10-Classification/releases/download/v1.1.0/best_model.pth)。权重单独发布在 GitHub Releases，克隆仓库或下载源码 ZIP 时不会自动包含它。
+2. 在与 `predict.py` 同级的位置新建 `weights/` 目录，将文件保存为 `weights/best_model.pth`。如果已有同名文件，请先备份。
+3. 在项目根目录运行以下命令。第一条使用随附的猫图，第二条只显示飞机图的第一名。将图片路径替换成自己的文件即可。
 
 ```bash
-python predict.py images/cat.jpg
-python predict.py "图片路径.jpg"
+python predict.py images/cat.jpg --weights weights/best_model.pth
+python predict.py images/airplane.jpg --top-k 1 --weights weights/best_model.pth
 ```
 
-终端会显示分数最高的三个类别。用本版模型预测示例猫图时，第一名为猫，分数约为 **95.70%**。更多示例见[第 7 课](docs/07-图片预测.md)。
+终端默认显示分数最高的三个类别。用本版模型预测示例猫图时，第一名为猫，分数约为 **95.70%**。更多示例见[第 7 课](docs/07-图片预测.md)。
 
 <details>
 <summary>使用命令行下载或核对 SHA-256</summary>
@@ -43,20 +48,20 @@ python predict.py "图片路径.jpg"
 已安装 GitHub CLI 时，在项目根目录运行以下命令即可下载到指定目录。默认保留已有的同名文件。
 
 ```bash
-gh release download v1.0.0 --repo LateYu/CNN-CIFAR10-Classification --pattern best_model.pth --dir outputs
+gh release download v1.1.0 --repo LateYu/CNN-CIFAR10-Classification --pattern best_model.pth --dir weights
 ```
 
 浏览器和命令行下载的文件都可以用以下命令校验。若结果不一致，请重新下载后再加载。
 
 ```bash
-python -c "import hashlib, pathlib; print(hashlib.sha256(pathlib.Path('outputs/best_model.pth').read_bytes()).hexdigest())"
+python -c "import hashlib, pathlib; print(hashlib.sha256(pathlib.Path('weights/best_model.pth').read_bytes()).hexdigest())"
 ```
 
-v1.0.0 的 SHA-256 为 `cddf0d2985da15830b6d25ab4d7afee18ff4db04b850c04a3e6295197ef886d2`。
+v1.1.0 的 SHA-256 为 `cddf0d2985da15830b6d25ab4d7afee18ff4db04b850c04a3e6295197ef886d2`。
 
 </details>
 
-若要复测 **76.27%** 的测试准确率，运行 `python evaluate.py`。这一步需要 CIFAR-10，首次运行会尝试下载数据。
+若要复测 **76.27%** 的测试准确率，运行 `python evaluate.py --weights weights/best_model.pth`。这一步需要 CIFAR-10，首次运行会尝试下载数据。
 
 ### 离线自检
 
@@ -70,14 +75,35 @@ python check_project.py
 
 ### 训练自己的模型
 
-首次运行会下载 [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html)。网络受限时请参考[离线准备方法](docs/09-常见问题.md)。`train.py` 从头训练，开始前请备份 `outputs/`，避免覆盖已下载的权重和原有曲线。
+本节从头训练，每次创建独立目录。首次运行会下载 [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html)。网络受限时请参考[离线准备方法](docs/09-常见问题.md)。先用一轮试跑检查流程。复现实验时将轮数改为 15，并使用新的实验名。
 
 ```bash
 python dataset.py
-python train.py
-python evaluate.py
-python predict.py images/cat.jpg
+python train.py --name quick --epochs 1 --batch-size 64 --lr 0.001
+python evaluate.py --weights outputs/quick/best_model.pth
+python predict.py images/cat.jpg --weights outputs/quick/best_model.pth --top-k 3
 ```
+
+### 实验管理
+
+- 省略 `--name` 时自动按时间命名。名称可含文字、数字、下划线和短横线，保留名为 `evaluations`。指定的目录已存在时会停止，避免覆盖。使用 `--augment` 或 `--no-augment` 做[对照实验](docs/08-优化与测试.md)。
+- 预测和评估优先使用 `--weights`。省略时按顺序查找最近完成的实验（按 `run.json` 修改时间）、`weights/best_model.pth`、旧版 `outputs/best_model.pth`。运行 `python config.py` 查看默认路径。
+- 每次评估都会创建新目录。核对 `metrics.json` 和 `run.json` 中的 SHA-256，可以确认报告对应的权重。下载的预训练权重可与上面的校验值比较。
+
+```text
+weights/best_model.pth          下载的预训练权重
+outputs/
+├── samples.png                 数据集预览
+├── quick/
+│   ├── best_model.pth          这次训练的最佳权重
+│   ├── history.csv             逐轮指标
+│   ├── loss_accuracy.png       训练曲线
+│   ├── run.json                参数、设备、最佳轮次和权重校验值
+│   └── eval_<时间>/            test_report.txt、confusion_matrix.png、metrics.json
+└── evaluations/eval_<时间>/    外部权重及旧版权重的评估结果
+```
+
+运行 `python train.py --help`、`python evaluate.py --help` 或 `python predict.py --help` 查看参数。参见[版本记录](CHANGELOG.md)和[贡献指南](CONTRIBUTING.md)。
 
 ## 九课学习路线
 
@@ -118,9 +144,9 @@ python predict.py images/cat.jpg
 ![猫、狗和飞机三张示例图的 Top-3 预测](assets/prediction.png)
 
 ```bash
-python predict.py images/cat.jpg
-python predict.py images/dog.jpg
-python predict.py images/airplane.jpg
+python predict.py images/cat.jpg --weights weights/best_model.pth
+python predict.py images/dog.jpg --weights weights/best_model.pth
+python predict.py images/airplane.jpg --weights weights/best_model.pth
 ```
 
 ## 项目文件
@@ -131,7 +157,9 @@ python predict.py images/airplane.jpg
 | [images/](images/) | 可直接传给预测脚本的示例图片 |
 | [docs/](docs/) | 分步教程、实验和排错方法 |
 | `data/` | 本地 CIFAR-10 数据缓存，按需下载 |
-| `outputs/` | 本地生成的权重、曲线、样本预览和报告 |
+| [tests/](tests/) | 离线回归测试 |
+| `weights/` | 下载的预训练权重 |
+| `outputs/` | 本地实验、曲线、样本预览和报告 |
 
 <details>
 <summary>15 分钟课堂演示安排</summary>

@@ -15,7 +15,7 @@
 
 ## 复现特征图的取样方法
 
-要复现图中的通道编号，请先[下载并放好 v1.0.0 权重](../README.md#使用预训练权重)，再在项目根目录的 Python 控制台中运行以下代码。也可以按[第 5 课](05-模型训练.md)自己训练，选出的通道可能不同。
+要复现图中的通道编号，请先[下载并放好 v1.1.0 权重](../README.md#使用预训练权重)，再在项目根目录的 Python 控制台中运行以下代码。也可以按[第 5 课](05-模型训练.md)自己训练，选出的通道可能不同。
 
 ```python
 import torch
@@ -23,7 +23,7 @@ from PIL import Image
 from dataset import transform
 from predict import load_model
 
-model = load_model()
+model = load_model("weights/best_model.pth")
 with Image.open("images/cat.jpg") as image:
     rgb = image.convert("RGB").resize((32, 32), Image.Resampling.BILINEAR)
 x = transform(rgb).unsqueeze(0).to(next(model.parameters()).device)

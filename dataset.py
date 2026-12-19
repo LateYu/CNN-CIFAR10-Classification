@@ -2,13 +2,12 @@
 from copy import copy
 from http.client import HTTPException
 
-from experiments import run_cli
-
 import torch
 from torch.utils.data import DataLoader, random_split
 from torchvision import datasets, transforms
 
 from config import AUGMENT, BATCH_SIZE, DATA, OUTPUTS, SEED
+from experiments import run_cli
 
 # 顺序必须和官方标签编号一致。例如数字 3 代表猫，不能随意按中文名称排序。
 CLASSES = ["飞机", "汽车", "鸟", "猫", "鹿", "狗", "青蛙", "马", "船", "卡车"]

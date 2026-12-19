@@ -1,4 +1,4 @@
-"""实验目录、权重选择和命令行共用的参数检查。"""
+"""创建实验目录、记录校验值并统一处理命令行错误。"""
 import argparse
 from datetime import datetime
 import hashlib
@@ -17,11 +17,20 @@ def positive(value):
     return number
 
 
-def new_run(name=None):
-    name = name or datetime.now().strftime("run_%Y%m%d_%H%M%S_%f")
+def check_name(name):
+    if name is None:
+        return
     if not re.fullmatch(r"[\w-]+", name):
         raise ValueError("实验名仅限文字、数字、下划线和短横线。")
-    folder = OUTPUTS / name
+    if name.casefold() == "evaluations":
+        raise ValueError("evaluations 用于保存外部权重的评估记录，请换一个实验名。")
+    if (OUTPUTS / name).exists():
+        raise ValueError(f"实验目录已存在：{OUTPUTS / name}。请更换 --name，或省略它自动命名。")
+
+
+def new_run(name=None):
+    check_name(name)
+    folder = OUTPUTS / (name or datetime.now().strftime("run_%Y%m%d_%H%M%S_%f"))
     try:
         folder.mkdir(parents=True)
     except FileExistsError:
@@ -34,7 +43,10 @@ def fingerprint(path):
 
 
 def write_json(path, **fields):
-    path.write_text(json.dumps(fields, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # 先写临时文件，避免中途退出时将半份记录当成完成标记。
+    pending = path.with_suffix(".tmp")
+    pending.write_text(json.dumps(fields, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    pending.replace(path)
 
 
 def run_cli(main):

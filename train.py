@@ -9,7 +9,7 @@ import torch
 from torch import nn, optim
 
 from config import AUGMENT, BATCH_SIZE, EPOCHS, LEARNING_RATE, SEED, get_device
-from experiments import fingerprint, new_run, positive, run_cli, write_json
+from experiments import check_name, fingerprint, new_run, positive, run_cli, write_json
 from dataset import get_train_val_loaders
 from model import CNN
 
@@ -57,6 +57,7 @@ def train(*, name=None, epochs=EPOCHS, batch_size=BATCH_SIZE, lr=LEARNING_RATE, 
     torch.manual_seed(SEED)
     if epochs < 1 or batch_size < 1 or not math.isfinite(lr) or lr <= 0:
         raise ValueError("轮数、批量大小和学习率必须是有限正数。")
+    check_name(name)
     print("当前设备", device)
 
     # 加载训练集和验证集，不额外创建测试集

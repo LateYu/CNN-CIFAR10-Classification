@@ -72,9 +72,16 @@ class ProjectTests(unittest.TestCase):
 
     def test_invalid_name_and_duplicate(self):
         experiments.new_run("baseline")
-        for name in ("../outside", ".", "baseline"):
+        for name in ("../outside", ".", "baseline", "evaluations", ""):
             with self.assertRaises(ValueError):
                 experiments.new_run(name)
+
+    def test_duplicate_rejected_before_download(self):
+        experiments.new_run("used")
+        with patch.object(train, "get_train_val_loaders") as loaders:
+            with self.assertRaisesRegex(ValueError, "已存在"):
+                train.train(name="used")
+            loaders.assert_not_called()
 
     def test_invalid_arguments(self):
         with self.assertRaises(argparse.ArgumentTypeError):
