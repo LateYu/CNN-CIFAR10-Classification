@@ -4,13 +4,13 @@
 
 用 PyTorch 搭建一个三层卷积网络，观察一张 32 × 32 的图片怎样变成十个类别分数。你可以先用模拟图片离线自检，再训练自己的模型，最后从混淆矩阵找出它最容易认错的类别。
 
-**[快速开始](#快速开始) · [九课学习路线](#九课学习路线) · [实验结果](#实验结果) · [预测示例](#预测示例) · [常见问题](docs/09-常见问题.md)**
+**[下载预训练权重](#使用预训练权重) · [快速开始](#快速开始) · [九课学习路线](#九课学习路线) · [实验结果](#实验结果) · [预测示例](#预测示例) · [常见问题](docs/09-常见问题.md)**
 
 | 测试准确率 | 最佳验证准确率 | 最佳轮次 | 可训练参数 |
 | :---: | :---: | :---: | :---: |
 | **76.27%** | **77.18%** | **11 / 15** | **620,362** |
 
-以上为一次实际训练的结果。仓库包含[逐轮记录](assets/history.csv)和[测试报告](assets/test_report.txt)，不附带完整数据集或预训练权重。
+**[下载 best_model.pth（2.37 MiB）](https://github.com/LateYu/CNN-CIFAR10-Classification/releases/download/v1.0.0/best_model.pth)** · [v1.0.0 发布说明](https://github.com/LateYu/CNN-CIFAR10-Classification/releases/tag/v1.0.0) · [逐轮记录](assets/history.csv) · [测试报告](assets/test_report.txt)
 
 ## 快速开始
 
@@ -20,14 +20,57 @@
 git clone https://github.com/LateYu/CNN-CIFAR10-Classification.git
 cd CNN-CIFAR10-Classification
 python -m pip install -r requirements.txt
+```
+
+### 使用预训练权重
+
+安装依赖后，就可以用第 11 轮的最佳权重预测自己的图片。单张预测无需下载 CIFAR-10 或重新训练。
+
+1. [下载 best_model.pth](https://github.com/LateYu/CNN-CIFAR10-Classification/releases/download/v1.0.0/best_model.pth)。权重单独发布在 GitHub Releases，克隆仓库或下载源码 ZIP 时不会自动包含它。
+2. 在与 `predict.py` 同级的位置新建 `outputs/` 目录，将文件保存为 `outputs/best_model.pth`。如果已有同名文件，请先备份。
+3. 在项目根目录运行以下命令。第一条使用随附的猫图，第二条请替换成自己的图片路径。
+
+```bash
+python predict.py images/cat.jpg
+python predict.py "图片路径.jpg"
+```
+
+终端会显示分数最高的三个类别。用本版模型预测示例猫图时，第一名为猫，分数约为 **95.70%**。更多示例见[第 7 课](docs/07-图片预测.md)。
+
+<details>
+<summary>使用命令行下载或核对 SHA-256</summary>
+
+已安装 GitHub CLI 时，在项目根目录运行以下命令即可下载到指定目录。默认保留已有的同名文件。
+
+```bash
+gh release download v1.0.0 --repo LateYu/CNN-CIFAR10-Classification --pattern best_model.pth --dir outputs
+```
+
+浏览器和命令行下载的文件都可以用以下命令校验。若结果不一致，请重新下载后再加载。
+
+```bash
+python -c "import hashlib, pathlib; print(hashlib.sha256(pathlib.Path('outputs/best_model.pth').read_bytes()).hexdigest())"
+```
+
+v1.0.0 的 SHA-256 为 `cddf0d2985da15830b6d25ab4d7afee18ff4db04b850c04a3e6295197ef886d2`。
+
+</details>
+
+若要复测 **76.27%** 的测试准确率，运行 `python evaluate.py`。这一步需要 CIFAR-10，首次运行会尝试下载数据。
+
+### 离线自检
+
+```bash
 python config.py
 python model.py
 python check_project.py
 ```
 
-安装依赖后，后三条命令可以离线运行。检查设备、模型输出 `[8, 10]` 和最后的“离线自检通过”。自检结束会清理模拟权重和图表。
+检查设备、模型输出 `[8, 10]` 和最后的“离线自检通过”。自检结束会清理模拟权重和图表，不影响已下载的权重。
 
-**训练自己的模型**。首次运行会下载 [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html)。网络受限时请参考[离线准备方法](docs/09-常见问题.md)。重新训练前请备份 `outputs/`，避免覆盖已有权重和曲线。
+### 训练自己的模型
+
+首次运行会下载 [CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html)。网络受限时请参考[离线准备方法](docs/09-常见问题.md)。`train.py` 从头训练，开始前请备份 `outputs/`，避免覆盖已下载的权重和原有曲线。
 
 ```bash
 python dataset.py
@@ -35,8 +78,6 @@ python train.py
 python evaluate.py
 python predict.py images/cat.jpg
 ```
-
-如果已有可信且结构匹配的权重，放入 `outputs/best_model.pth` 后即可直接运行最后一条预测命令。
 
 ## 九课学习路线
 
