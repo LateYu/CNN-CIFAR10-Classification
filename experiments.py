@@ -7,7 +7,7 @@ import re
 
 from config import OUTPUTS
 
-RELEASE = "https://github.com/LateYu/CNN-CIFAR10-Classification/releases/tag/v1.1.0"
+RELEASE = "https://github.com/LateYu/CNN-CIFAR10-Classification/releases/tag/v1.2.0"
 
 
 def positive(value):

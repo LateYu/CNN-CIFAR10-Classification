@@ -13,6 +13,7 @@ jobs:
         python: ["3.11", "3.12"]
     env:
       MPLBACKEND: Agg
+      GRADIO_ANALYTICS_ENABLED: "False"
       OMP_NUM_THREADS: "2"
     steps:
       - uses: actions/checkout@v7

@@ -3,3 +3,4 @@ torchvision==0.22.1
 matplotlib>=3.8,<4
 scikit-learn>=1.4,<2
 Pillow>=10
+gradio>=6.33,<6.35

@@ -1,0 +1,67 @@
+body, .gradio-container { background: #f2f6f7 !important; }
+.gradio-container { max-width: 1080px !important; margin: auto; padding: 0 28px 24px !important;
+  --body-text-color: #102b40; --block-background-fill: white; --block-border-color: #d8e4e6;
+  --body-background-fill: #f2f6f7; --body-text-color-subdued: #536c7d; }
+.brand, .notes, .verdict { display:flex; align-items:center; justify-content:space-between; }
+.brand { gap:15px; color:#102b40; font-size:22px; font-weight:700; padding:34px 0 14px; }
+.brand b { font:800 24px system-ui; letter-spacing:-.8px; }
+.brand span { color:#b4c7ce; margin:0 7px; font-weight:400; }
+.brand small { margin-left:auto; font:600 13px system-ui; color:#116d65; }
+.mark {display:grid; grid-template-columns:repeat(2,18px); gap:3px;}
+.mark i { height:18px; background:#102b40; border-radius:4px; }
+.mark i:first-child {background:#00958a; border-radius:12px 4px 4px;}
+.mark i:nth-child(2) {background:#ffb44c;}
+.mark i:last-child {background:#47cabc; border-radius:4px 4px 12px;}
+#workspace {gap:22px;}
+#source, #results { background:white; padding:26px; border:1px solid #dce5e8;
+  border-radius:20px; box-shadow:0 6px 18px #16364f06; gap:16px; }
+#workspace h2, #workspace h3 { margin:0; color:#102b40; font-size:18px; font-weight:700; }
+#workspace h3 {font-size:14px; margin-top:4px; color:#506a79;}
+#photo {border-radius:12px; background:#f4f8f9; color:#456171;}
+#actions, #examples {gap:10px;}
+#actions button, #examples button {border-radius:10px; background:#f1f5f6; color:#254258;
+  font-size:15px; font-weight:600; height:46px; box-shadow:none; border:1px solid #dfe9eb;}
+#actions button:first-child {background:#00796f; color:white; border:none;}
+#examples button {background:white; height:58px; padding:5px; gap:10px;}
+#examples img {height:42px; width:42px; object-fit:cover; border-radius:7px;}
+#workspace button:hover {filter:brightness(.95);}
+.verdict {padding:18px 22px; background:#0c2b43; border-radius:13px; color:white; margin-bottom:20px;}
+.verdict div:last-child {text-align:right; color:#70e4d1;}
+.verdict small {font-size:13px; color:#cadce6;}
+.verdict strong {display:block; font:700 32px/1.35 system-ui; margin-top:4px;}
+.scores h2 {margin-bottom:8px !important;}
+.prob {display:grid; grid-template-columns:40px 1fr 79px; gap:10px; align-items:center;
+  height:36px; color:#37546a; font-size:14px; font-weight:500;}
+.prob span:last-child {text-align:right; font:550 14px system-ui; font-variant-numeric:tabular-nums;}
+.track,.track div {border-radius:5px; background:#edf2f4; height:9px;}
+.track div {background:#7393ac;}
+.winner {color:#00766b; font-weight:700;}
+.winner .track div {background:#009788;}
+.notes {padding:4px 2px; color:#536c7d; font-size:13px; gap:8px; flex-wrap:wrap; overflow-wrap:anywhere;}
+@media(max-width:760px) {
+  .gradio-container {padding:0 12px 18px !important;}
+  .brand {font-size:16px; gap:8px; padding-top:20px;}
+  .brand b {font-size:17px;} .brand span {margin:0 1px;} .brand small {font-size:11px;}
+  #source,#results {padding:16px; min-width:0 !important; flex-basis:100% !important;}
+  #examples button {font-size:13px; gap:4px;} #examples img {height:32px; width:32px;}
+  .verdict strong {font-size:25px;}
+}
+gradio-app {background:#f2f6f7 !important;}
+.gradio-container {width:100% !important;}
+.gradio-container .main {padding:0 !important;}
+#workspace {align-items:stretch;}
+#examples button {flex-wrap:nowrap;}
+#examples img {margin:0;}
+#results .verdict strong {color:white;}
+#results .verdict div:last-child strong {color:#70e4d1;}
+#results .prob span {color:#37546a;}
+#results .winner span {color:#00766b; font-weight:700;}
+@media(max-width:480px) {
+  .brand small {font-size:0;}
+  .brand small:after {content:"本地推理";font-size:12px;}
+  #examples {gap:6px;}
+  #examples button {min-width:65px !important;}
+  .mark {grid-template-columns:repeat(2,13px);}
+  .mark i {height:13px;}
+  .verdict {padding:16px;}
+}

@@ -9,17 +9,19 @@
 
 用 PyTorch 搭建一个三层卷积网络，观察一张 32 × 32 的图片怎样变成十个类别分数。你可以先用模拟图片离线自检，再训练自己的模型，最后从混淆矩阵找出它最容易认错的类别。
 
-**[下载预训练权重](#使用预训练权重) · [快速开始](#快速开始) · [九课学习路线](#九课学习路线) · [实验结果](#实验结果) · [预测示例](#预测示例) · [常见问题](docs/09-常见问题.md)**
+**[Gradio 界面](#gradio-可视化预测) · [下载预训练权重](#使用预训练权重) · [快速开始](#快速开始) · [九课学习路线](#九课学习路线) · [实验结果](#实验结果) · [预测示例](#预测示例) · [常见问题](docs/09-常见问题.md)**
 
 | 测试准确率 | 最佳验证准确率 | 最佳轮次 | 可训练参数 |
 | :---: | :---: | :---: | :---: |
 | **76.27%** | **77.18%** | **11 / 15** | **620,362** |
 
-**[下载 best_model.pth（2.37 MiB）](https://github.com/LateYu/CNN-CIFAR10-Classification/releases/download/v1.1.0/best_model.pth)** · [v1.1.0 发布说明](https://github.com/LateYu/CNN-CIFAR10-Classification/releases/tag/v1.1.0) · [逐轮记录](assets/history.csv) · [测试报告](assets/test_report.txt)
+**[下载 best_model.pth（2.37 MiB）](https://github.com/LateYu/CNN-CIFAR10-Classification/releases/download/v1.2.0/best_model.pth)** · [v1.2.0 发布说明](https://github.com/LateYu/CNN-CIFAR10-Classification/releases/tag/v1.2.0) · [逐轮记录](assets/history.csv) · [测试报告](assets/test_report.txt)
+
+![Gradio 界面实测，猫图的首选类别为猫，右侧展示十个类别的概率](assets/gradio.png)
 
 ## 快速开始
 
-使用 Python 3.11 或 3.12，在独立环境中运行。使用 PyCharm、Conda 或 Windows PowerShell 时，可先看[环境配置](docs/01-环境配置.md)。
+可从 [GitHub](https://github.com/LateYu/CNN-CIFAR10-Classification) 或 [Gitee](https://gitee.com/dplate/cnn-cifar10-classification) 下载源码。权重附件由 GitHub Releases 提供。使用 Python 3.11 或 3.12，在独立环境中运行。使用 PyCharm、Conda 或 Windows PowerShell 时，可先看[环境配置](docs/01-环境配置.md)。
 
 ```bash
 git clone https://github.com/LateYu/CNN-CIFAR10-Classification.git
@@ -27,13 +29,27 @@ cd CNN-CIFAR10-Classification
 python -m pip install -r requirements.txt
 ```
 
+### Gradio 可视化预测
+
+1. [下载 best_model.pth](https://github.com/LateYu/CNN-CIFAR10-Classification/releases/download/v1.2.0/best_model.pth)，在项目根目录创建 `weights/` 文件夹，将文件放到 `weights/best_model.pth`。从旧版升级时，请先重新安装上面的依赖。
+2. 启动本地服务。终端会打印访问地址，例如 `http://127.0.0.1:7860`。在同一台电脑的浏览器中打开该地址。
+
+```bash
+python app.py --weights weights/best_model.pth
+```
+
+3. 拖入或点击上传一张图片（建议 JPG 或 PNG，最多 10 MB），点击 **开始预测**。也可以直接点击猫、狗或飞机示例，查看预测类别和按概率降序排列的十个条形。点击 **清空** 后可换图。
+4. 在终端按 `Ctrl+C` 结束服务。默认仅监听本机，未启用公网分享。上传图片会由 Gradio 在本机临时缓存。
+
+要演示自己的训练成果，可运行 `python app.py --weights outputs/quick/best_model.pth --port 7861`。省略权重参数时沿用[实验管理](#实验管理)的选择顺序。模型在启动时加载一次，切换权重后需重启服务。
+
 ### 使用预训练权重
 
-v1.1.0 沿用 v1.0.0 第 11 轮的最佳权重。单张预测无需下载 CIFAR-10 或重新训练。
+v1.2.0 沿用 v1.0.0 第 11 轮的最佳权重。单张预测无需下载 CIFAR-10 或重新训练。
 
-1. [下载 best_model.pth](https://github.com/LateYu/CNN-CIFAR10-Classification/releases/download/v1.1.0/best_model.pth)。权重单独发布在 GitHub Releases，克隆仓库或下载源码 ZIP 时不会自动包含它。
+1. [下载 best_model.pth](https://github.com/LateYu/CNN-CIFAR10-Classification/releases/download/v1.2.0/best_model.pth)。权重单独发布在 GitHub Releases，克隆仓库或下载源码 ZIP 时不会自动包含它。
 2. 在与 `predict.py` 同级的位置新建 `weights/` 目录，将文件保存为 `weights/best_model.pth`。如果已有同名文件，请先备份。
-3. 在项目根目录运行以下命令。第一条使用随附的猫图，第二条只显示飞机图的第一名。将图片路径替换成自己的文件即可。
+3. 如果偏好命令行，在项目根目录运行以下命令。第一条使用随附的猫图，第二条只显示飞机图的第一名。将图片路径替换成自己的文件即可。
 
 ```bash
 python predict.py images/cat.jpg --weights weights/best_model.pth
@@ -48,7 +64,7 @@ python predict.py images/airplane.jpg --top-k 1 --weights weights/best_model.pth
 已安装 GitHub CLI 时，在项目根目录运行以下命令即可下载到指定目录。默认保留已有的同名文件。
 
 ```bash
-gh release download v1.1.0 --repo LateYu/CNN-CIFAR10-Classification --pattern best_model.pth --dir weights
+gh release download v1.2.0 --repo LateYu/CNN-CIFAR10-Classification --pattern best_model.pth --dir weights
 ```
 
 浏览器和命令行下载的文件都可以用以下命令校验。若结果不一致，请重新下载后再加载。
@@ -57,7 +73,7 @@ gh release download v1.1.0 --repo LateYu/CNN-CIFAR10-Classification --pattern be
 python -c "import hashlib, pathlib; print(hashlib.sha256(pathlib.Path('weights/best_model.pth').read_bytes()).hexdigest())"
 ```
 
-v1.1.0 的 SHA-256 为 `cddf0d2985da15830b6d25ab4d7afee18ff4db04b850c04a3e6295197ef886d2`。
+v1.2.0 的 SHA-256 为 `cddf0d2985da15830b6d25ab4d7afee18ff4db04b850c04a3e6295197ef886d2`。
 
 </details>
 
@@ -153,6 +169,7 @@ python predict.py images/airplane.jpg --weights weights/best_model.pth
 
 | 位置 | 用途 |
 | --- | --- |
+| [app.py](app.py) 和 [app.css](app.css) | 本地 Gradio 界面与响应式布局 |
 | [assets/](assets/) | 展示图、训练历史和分类报告。重新训练不会改动这里的记录 |
 | [images/](images/) | 可直接传给预测脚本的示例图片 |
 | [docs/](docs/) | 分步教程、实验和排错方法 |

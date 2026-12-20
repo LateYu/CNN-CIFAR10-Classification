@@ -35,11 +35,16 @@ def load_model(path=None):
 
 def predict_topk(model, image_path, k):
     with Image.open(image_path) as image:
-        # 手机照片有时用 EXIF 记录旋转方向。灰度图或透明 PNG 也要统一为三个通道。
-        image = ImageOps.exif_transpose(image).convert("RGB")
-        # 三次池化后必须得到 4×4，才能连接 2048 维全连接层。
-        image = image.resize((32, 32), Image.Resampling.BILINEAR)
-        batch = transform(image).unsqueeze(0)  # [3,32,32] → [1,3,32,32]
+        return classify(model, image, k)
+
+
+def classify(model, image, k=len(CLASSES)):
+    """网页与命令行使用相同的 RGB 转换、缩放和标准化。"""
+    # 手机照片有时用 EXIF 记录旋转方向。灰度图或透明 PNG 也要统一为三个通道。
+    image = ImageOps.exif_transpose(image).convert("RGB")
+    # 三次池化后必须得到 4×4，才能连接 2048 维全连接层。
+    image = image.resize((32, 32), Image.Resampling.BILINEAR)
+    batch = transform(image).unsqueeze(0)  # [3,32,32] → [1,3,32,32]
     model.eval()
     with torch.no_grad():
         # 跟随传入模型的实际设备，避免输入在 CPU、权重在 GPU。
